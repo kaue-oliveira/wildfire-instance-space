@@ -15,65 +15,49 @@ e os diferentes protocolos de registro da busca.
 
 A geração orientada demonstrou a viabilidade de produzir instâncias
 válidas para regiões internas pouco ocupadas do mapa de referência.
-Das 36 buscas, que consumiram 72.000 avaliações, resultaram 19 instâncias
-aceitas e distintas. Na união das adições, a maior distância dos pontos
-amostrados à coleção diminuiu 20,92\%, e a distância média, 36,27\%.
-A ocupação da grade passou de 15\% para 20\%. O preenchimento foi parcial:
-52,54\% dos pontos amostrados ainda permaneceram acima do limiar de
-subcobertura. Esses resultados respondem ao objetivo de ampliar a cobertura
+As 19 instâncias aceitas reduziram as distâncias nas regiões subcobertas
+e ampliaram a ocupação do mapa, ainda que o preenchimento tenha permanecido
+parcial. Esses resultados respondem ao objetivo de ampliar a cobertura
 da representação adotada, mas não demonstram cobertura do conjunto de
 instâncias possíveis do WSP nem superioridade sobre uma geração aleatória
 com orçamento equivalente.
 
-As 3.936 execuções comparativas mostraram que a ampliação da coleção
-revelou regimes de desempenho distintos. O IBS manteve o menor
-\textit{gap} médio global, de 3,49\%, e a melhor média, incluindo empates,
-em 44 das 74 instâncias. Nas 19 adições, a CUTH apresentou
-\textit{gap} médio de 3,23\% e liderou 15 casos. Assim, a liderança global
-de um método não substitui a análise dos grupos de instâncias em que
-outros são competitivos. Como as adições também alteraram tamanho,
-recursos, liberações e tempos de propagação, o estudo não identifica
-qual dessas propriedades explica isoladamente a mudança de regime.
-Além disso, um \textit{gap} pequeno pode coexistir com perda absoluta
-elevada, como ocorreu nas instâncias \textit{Huge} geradas.
+A ampliação da coleção revelou regimes de desempenho distintos: o IBS
+manteve o menor \textit{gap} médio global, mas a CUTH liderou 15 das 19
+adições. Assim, a liderança global de um método não substitui a análise
+dos grupos de instâncias em que outros são competitivos. Como as adições
+também alteraram tamanho, recursos, liberações e tempos de propagação, o
+estudo não identifica qual dessas propriedades explica isoladamente a
+mudança de regime. Além disso, um \textit{gap} pequeno pode coexistir com
+perda absoluta elevada, como ocorreu nas instâncias \textit{Huge} geradas.
 
-Nas duas famílias de instâncias com medidas topológicas adicionais,
-quatro dos dez atributos selecionados foram topológicos. Os descritores
-escolhidos não coincidiram entre as coleções, e parte deles acompanhou o
-tamanho dos grafos. Sua inclusão alterou moderadamente a geometria dos
-mapas, que permaneceram semelhantes aos de controle. Nas 74 instâncias,
-o diagnóstico auxiliar melhorou
-para ILS, LBBD e RS, enquanto CUTH e MIP apresentaram reduções e IBS
-permaneceu no mesmo patamar. Na própria amostra, os classificadores do IBS
-previram bom desempenho para todos os casos e tiveram acurácia balanceada
-de 50\%, apesar da alta acurácia simples. A conclusão sobre topologia é,
-portanto, descritiva e condicionada ao método e à configuração utilizada;
-a generalização do fluxo completo não foi demonstrada.
+Na caracterização por ISA, descritores topológicos foram selecionados e
+alteraram moderadamente a geometria dos mapas, mas sua escolha variou
+entre coleções, acompanhou em parte o porte dos grafos e produziu ganhos
+preditivos heterogêneos entre os métodos (com forte desbalanceamento de
+rótulos no IBS). A conclusão sobre topologia é, portanto, descritiva e
+condicionada ao método e à configuração utilizada; a generalização do
+fluxo completo não foi demonstrada.
 
 As STNs acrescentaram uma perspectiva sobre o percurso da busca que o
-objetivo final não fornece. As 160 execuções clássicas e as 190 execuções
-nas adições evidenciaram diferenças de recorrência, compartilhamento e
-dispersão. Os registros brutos também mostraram retornos a soluções piores
-que a incumbente, reforçando a necessidade de distinguir a solução
-representativa de cada iteração da melhor solução acumulada. Contudo,
-número de nós, compartilhamento e força de entrada não funcionaram como
-substitutos diretos da qualidade: nas 19 adições, não se identificou uma
-associação monotônica sustentada entre os cinco descritores examinados
-e o \textit{gap} médio do IBS. As diferenças de assinatura, parâmetros,
-parada e duração efetiva impedem interpretar o contraste entre redes
-históricas e adicionais como efeito isolado da expansão.
+objetivo final não fornece. As trajetórias analisadas evidenciaram
+diferenças de recorrência, compartilhamento e dispersão. Os registros
+brutos também mostraram retornos a soluções piores que a incumbente,
+reforçando a necessidade de distinguir a solução representativa de cada
+iteração da melhor solução acumulada. Contudo, número de nós,
+compartilhamento e força de entrada não funcionaram como substitutos
+diretos da qualidade, sem associação monotônica sustentada com o
+\textit{gap} médio do IBS nas adições. As diferenças de protocolo impedem
+interpretar o contraste entre redes históricas e adicionais como efeito
+isolado da expansão.
 
 Em resposta à pergunta da Seção~\ref{sec:pergunta-pesquisa}, foi possível
 relacionar perfis estruturais e temporais a grupos de desempenho e
 caracterizar comportamentos de busca distintos na coleção ampliada.
 A hipótese recebeu sustentação descritiva na identificação do regime
 favorável à CUTH nas adições e na caracterização de percursos distintos
-de busca. Para a topologia, o resultado se restringe à seleção de
-descritores e às alterações moderadas na geometria, com ganhos preditivos
-heterogêneos, sem demonstrar informação independente do tamanho.
-Não se demonstrou que o aumento de cobertura tenha causado as diferenças
-observadas, nem que toda relação detectada dependa da ampliação.
-
+de busca. Não se demonstrou que o aumento de cobertura tenha causado as
+diferenças observadas, nem que toda relação detectada dependa da ampliação.
 As limitações da Seção~\ref{sec:met-limitacoes} delimitam essas conclusões
 à coleção dirigida e aos protocolos avaliados.
 
@@ -89,12 +73,33 @@ favoráveis à CUTH. Para as trajetórias, um protocolo comum de assinatura,
 parada e amostragem permitiria comparações mais diretas entre coleções e,
 posteriormente, entre métodos.
 
-O contraste central foi a liderança de CUTH em 15 das 19 adições,
-incluindo as nove \textit{Huge} e três das seis \textit{Large}, apesar
-do menor \textit{gap} médio global do IBS. A média da coleção completa
-não evidencia, sozinha, esse regime favorável à CUTH. A ampliação da
-base mostrou, assim, que a avaliação dos métodos depende dos perfis
-representados e deve considerar seus resultados por grupo, além da
-classificação global.
-O alcance do estudo é computacional e experimental, sem validar cenários
-reais de incêndio nem prescrever decisões operacionais.
+Em síntese, o estudo deixa como lição central para a avaliação de
+algoritmos no WSP que médias globais em coleções restritas não bastam
+para caracterizar a competência relativa dos métodos: a ampliação da base
+evidenciou regimes favoráveis à CUTH ocultos no conjunto original, a
+topologia mostrou valor descritivo condicionado ao perfil das instâncias
+e as STNs revelaram dinâmicas de busca não capturadas pela qualidade final.
+Avaliações nessa área beneficiam-se, portanto, de \textit{benchmarks} mais
+diversos, análises por perfil de instância e observação da trajetória de
+busca em conjunto com as métricas de desempenho. Sob uma perspectiva de
+médio e longo prazo, compreender quando e por que diferentes algoritmos se
+destacam fortalece a pesquisa algorítmica que pode embasar futuros sistemas
+de apoio à decisão para o manejo e a alocação de recursos no combate a
+incêndios, inclusive no contexto brasileiro de atuação de órgãos como o
+Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis
+(IBAMA). Ressalta-se, contudo, que tais desdobramentos representam
+contribuições potenciais: o alcance do presente estudo é estritamente
+computacional e experimental, sem validar cenários reais de incêndio nem
+prescrever decisões operacionais.
+
+\section*{Declaração de uso de inteligência artificial}
+
+Neste trabalho, foram utilizadas ferramentas de inteligência artificial
+generativa, como Codex e Claude, para apoiar a revisão da redação, a
+organização e apresentação do texto, a consulta bibliográfica e outras
+atividades auxiliares de pesquisa. O Codex também auxiliou no acompanhamento
+das execuções dos métodos, com verificações periódicas e sinalização de
+eventuais erros durante o processamento. Ressalta-se que a IA não foi utilizada
+para analisar dados, definir a metodologia ou interpretar resultados. As
+decisões metodológicas, a pesquisa e as conclusões são integralmente de
+autoria original do autor humano.

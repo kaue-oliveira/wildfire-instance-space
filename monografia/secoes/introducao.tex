@@ -64,7 +64,7 @@ matheurística que combina um corte estático de vértices com uma alocação
 gulosa ao longo do tempo, e a Busca Aleatória (RS, do inglês:
 \textit{random search}), utilizada como linha de base de exploração
 aleatória viável \cite{DelazeriRitt2026}. A comparação envolve, assim,
-seis abordagens: os métodos exatos MIP e LBBD, os heurísticos ILS, IBS e RS
+seis abordagens: os métodos exatos MIP e LBBD; os heurísticos ILS, IBS e RS;
 e a matheurística CUTH.
 
 \citeonline{DelazeriRitt2026} apresentaram uma nova formulação de programação
@@ -75,7 +75,7 @@ atuais. O novo gerador permite variar fatores como tamanho da grade, condições
 ambientais e configuração dos recursos, produzindo casos capazes de revelar regimes de
 desempenho antes ocultos pelas limitações da base clássica.
 
-Dentre as abordagens consideradas, o IBS é adotado neste trabalho como método
+Entre as abordagens consideradas, o IBS é adotado neste trabalho como método
 de referência. Essa escolha decorre dos resultados de
 \citeonline{DelazeriRitt2026}, que mostraram experimentalmente que esse
 algoritmo obteve o melhor desempenho entre os métodos comparados. Por ser
@@ -184,9 +184,9 @@ do IBS nas instâncias clássicas. Em seguida, um mapa com atributos originais e
 em regiões internas pouco ocupadas. Um algoritmo genético inspirado em
 \citeonline{SmithMilesBowly2015} orientou a geração de 19 novas instâncias
 sintéticas, ampliando a coleção para 74 casos. Na etapa final,
-as seis abordagens foram avaliadas na coleção ampliada sob um protocolo homogêneo,
-a MATILDA foi recalculada com a matriz completa de desempenho e novas STNs do IBS
-foram construídas. As STNs clássicas permaneceram como contexto descritivo devido
+as seis abordagens foram avaliadas na coleção ampliada sob um protocolo homogêneo.
+O fluxo MATILDA foi executado novamente com os atributos e os resultados de
+desempenho desta coleção ampliada, e novas STNs do IBS foram construídas. As STNs clássicas permaneceram como contexto descritivo devido
 às diferenças de protocolo e ambiente computacional.
 
 O trabalho segue com a fundamentação teórica, a metodologia, a apresentação

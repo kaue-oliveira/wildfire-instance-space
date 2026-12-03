@@ -172,7 +172,7 @@ utilizados estão no Quadro~\ref{qua:met-algoritmos}.
 \begin{singlespace}
 \begin{tabular}{|p{1.4cm}|p{2.4cm}|p{8.4cm}|}
 \hline
-Método & Natureza & Mecanismo principal\\ \hline
+\textbf{Método} & \textbf{Natureza} & \textbf{Mecanismo principal}\\ \hline
 MIP & Exato & Otimização conjunta de alocações e propagação por um \textit{solver}.\\ \hline
 LBBD & Exato & Alocação no problema mestre e avaliação da propagação no subproblema, com cortes lógicos.\\ \hline
 ILS & Heurístico & Busca local e perturbação de alocações.\\ \hline
@@ -375,8 +375,11 @@ com uma construção gulosa temporal. Para um instante $\bar t$, calcula-se
 $B_{\bar t}^{\Lambda_0}$, o conjunto queimado sem recursos antes desse
 instante. Busca-se um corte com até $k$ vértices que minimize quantos
 vértices permanecem alcançáveis a partir desse conjunto. A variável
-binária $\chi_v$ indica participação no corte e $\omega_v$ indica
-alcançabilidade. O submodelo é
+binária $\chi_v$ indica se o vértice $v$ é selecionado para o corte.
+Já $\omega_v$ indica se $v$ permanece alcançável pelo fogo a partir de
+algum vértice do conjunto já queimado $B_{\bar t}^{\Lambda_0}$,
+considerando interrompida a propagação pelos arcos que saem dos vértices
+selecionados para o corte. O submodelo é
 \begin{align}
  \min\quad &\sum_{v\in V}\omega_v \label{eq:cuth-objetivo}\\
  \text{sujeito a}\quad &\omega_v=1,\quad\chi_v=0,
@@ -386,6 +389,13 @@ alcançabilidade. O submodelo é
  &\sum_{v\in V}\chi_v\leq k, \label{eq:cuth-capacidade}\\
  &\chi_v,\omega_v\in\{0,1\},&&v\in V.
 \end{align}
+
+A função objetivo~\eqref{eq:cuth-objetivo} minimiza o número de vértices
+que permanecem alcançáveis pelo fogo nesse submodelo. Cada variável
+$\omega_v=1$ corresponde a um vértice que permanece alcançável pelo fogo e,
+portanto, é contabilizado na função objetivo. Assim, busca-se
+selecionar até $k$ vértices para o corte de modo a separar do conjunto
+já queimado a maior quantidade possível de vértices.
 
 Os vértices já queimados são alcançáveis e não podem integrar o corte.
 A condição~\eqref{eq:cuth-propagacao} estende a alcançabilidade pelos arcos,
@@ -602,6 +612,31 @@ orientações. Em grades sem diagonais, a ausência de triângulos pode tornar
 a medida constante. Essa propriedade ilustra por que uma métrica de rede
 não deve ser considerada informativa antes de examinar os grafos utilizados.
 
+O Quadro~\ref{qua:resumo-metricas-topologicas} sintetiza as famílias de
+métricas descritas e os aspectos estruturais que representam no grafo do WSP.
+
+\begin{quadro}[!htbp]
+\centering
+\caption{Síntese das métricas topológicas para grafos direcionados.}
+\label{qua:resumo-metricas-topologicas}
+\begin{singlespace}
+\small
+\begin{tabular}{|L{2.8cm}|L{4.7cm}|L{5.7cm}|}
+\hline
+\textbf{Métrica} & \textbf{O que mede} & \textbf{Interpretação no grafo do WSP}\\ \hline
+Graus de entrada e saída & Quantidade de arcos recebidos e emitidos por um vértice. & Conectividade local e assimetria entre recepção e disseminação.\\ \hline
+PageRank & Importância pelas ligações recebidas e pela importância dos vértices de origem. & Influência estrutural de entrada no grafo de propagação.\\ \hline
+HITS & Papéis complementares de \textit{hub} e \textit{authority}. & Destaca papéis de distribuição de conexões (\textit{hubs}) e de convergência de conexões (\textit{authorities}). Esses papéis valorizam as ligações pelas quais o fogo pode se propagar mais rapidamente.\\ \hline
+Intermediação & Participação de um vértice nos caminhos mínimos entre pares. & Possíveis gargalos ou pontos de passagem no grafo.\\ \hline
+Centralidade harmônica & Acessibilidade pelas distâncias direcionadas de entrada e de saída. & Facilidade de alcançar outros vértices ou de ser alcançado; com tempos como distância, incorpora a rapidez da propagação.\\ \hline
+Agrupamento direcionado & Fechamento das conexões da vizinhança por triângulos orientados. & Conexões locais entre vizinhos; pode ser constante em grades sem diagonais.\\ \hline
+\end{tabular}
+\par\smallskip
+{\fonte{elaboração própria, com base em \citeonline{Newman2018}, \citeonline{BrinPage1998}, \citeonline{Kleinberg1999} e \citeonline{Fagiolo2007}.}}
+\end{singlespace}
+\end{quadro}
+\FloatBarrier
+
 As medidas são nodais, mas a ISA utiliza uma observação por instância.
 Por isso, suas distribuições são resumidas por média, dispersão, quantis e
 extremos. A agregação conserva aspectos do perfil estrutural, mas perde
@@ -654,3 +689,137 @@ compartilhamento e evolução precisam ser interpretados conjuntamente.
 Assim, a topologia descreve o grafo do problema, a ISA situa a instância
 em relação às demais e a STN descreve as soluções visitadas por um algoritmo. Neste trabalho,
 ela é aplicada ao IBS.
+
+\section{Trabalhos relacionados}\label{sec:trabalhos-relacionados}
+
+A literatura diretamente relacionada a esta pesquisa organiza-se em três
+frentes complementares: os estudos de modelagem, complexidade, algoritmos e
+geração de \textit{benchmarks} para o WSP e problemas correlatos de contenção
+em grafos; as abordagens de caracterização e expansão orientada de espaços de
+instâncias; e os métodos de análise estrutural do comportamento de busca por
+meio de STNs. Até o desenvolvimento deste trabalho, essas três frentes haviam
+sido exploradas separadamente, sem uma integração aplicada ao WSP.
+
+Na frente dedicada à otimização em combate a incêndios e contenção em grafos,
+métodos de pesquisa operacional têm sido empregados em diferentes etapas da
+gestão de incêndios florestais, abrangendo prevenção, posicionamento e alocação
+tática de recursos de supressão \cite{MinasHearneHandmer2012}. Sob a perspectiva
+de propagação em grafos, o \textit{firefighter problem}, revisado por
+\citeonline{FinbowMacGillivray2009}, constitui uma referência teórica clássica
+ao modelar o avanço do fogo em passos discretos com defesa permanente dos
+vértices escolhidos. O WSP afasta-se dessa formulação ao incorporar grafos
+direcionados com tempos contínuos de propagação, instantes de liberação dos
+recursos, atraso finito sobre os arcos de saída dos vértices protegidos e um
+horizonte de planejamento $H$ \cite{Alvelos2018,DelazeriRitt2026}. Do ponto de
+vista teórico, \citeonline{DelazeriRitt2026} estabelecem a NP-completude da
+versão de decisão do WSP por redução polinomial a partir do MVNP, cuja
+dificuldade forte foi demonstrada por \citeonline{BarNoyKhullerSchieber1995}.
+
+Os estudos algorítmicos sobre o WSP evoluíram de forma progressiva a partir da
+formulação pioneira de \citeonline{Alvelos2018}, que introduziu o problema com
+um modelo MIP baseado em dualidade de programação linear e definiu a coleção
+inicial de instâncias clássicas. Para contornar o custo computacional da MIP
+em instâncias maiores, \citeonline{MendesAlvelos2023} propuseram a meta-heurística
+ILS, combinando construções viáveis, busca local em vizinhanças espaciais e
+perturbações. Na linha exata, \citeonline{HarrisForbesTaimre2023} desenvolveram
+a LBBD, separando as decisões de alocação da verificação da propagação por
+caminhos mínimos mediante cortes de viabilidade e otimalidade, com inicialização
+heurística, além de compará-la à MIP e à ILS. Posteriormente,
+\citeonline{DelazeriRitt2024} introduziram o IBS, que mantém um feixe limitado
+de alocações parciais guiado por avaliações heurísticas e restrição de perímetro,
+alcançando soluções ótimas ou muito próximas do ótimo nas instâncias clássicas
+em tempos substancialmente inferiores aos dos métodos anteriores.
+
+O avanço mais recente na formulação básica do WSP foi consolidado por
+\citeonline{Delazeri2025} e \citeonline{DelazeriRitt2026}. Além da prova de
+NP-completude e de uma formulação MIP mais compacta, os autores introduziram a
+matheurística CUTH \cite{Delazeri2025}, empregaram a RS como linha de base e
+demonstraram que os \textit{benchmarks} clássicos tornaram-se pequenos e pouco
+discriminantes para os algoritmos atuais \cite{DelazeriRitt2026}. Para superar
+essa limitação, propuseram um gerador de instâncias fundamentado no modelo
+físico de propagação superficial de \citeonline{Rothermel1972}, permitindo
+variar escala, condições ambientais e configuração de recursos. Em direção
+complementar, extensões com recursos heterogêneos também têm sido estudadas,
+como em \citeonline{AvciEtAl2024}, que propuseram formulações de programação
+inteira com cortes combinatórios de Benders para o problema de supressão com
+múltiplos tipos de recursos, avaliadas em instâncias geradas e em um estudo de
+caso. Ainda assim, a avaliação conduzida nessa literatura concentrou-se em
+indicadores agregados de qualidade e tempo de execução, sem construir um espaço
+de instâncias que relacione atributos do problema e da topologia do grafo ao
+desempenho relativo dos algoritmos, sem orientar a geração de novos casos para
+lacunas explícitas desse espaço e sem examinar a dinâmica interna de busca dos
+métodos estocásticos.
+
+Na segunda frente, a avaliação algorítmica dependente de instância remonta à
+formulação do problema de seleção de algoritmos por \citeonline{Rice1976},
+avançou na mensuração sistemática da dificuldade de instâncias em otimização
+combinatória a partir de propriedades estruturais \cite{SmithMilesLopes2012} e
+foi sistematizada na metodologia ISA \cite{MunozEtAl2018,SmithMilesEtAl2014},
+consolidada no \textit{framework} MATILDA \cite{SmithMilesMunoz2023}. Essa
+abordagem substitui comparações baseadas apenas em médias globais pela projeção
+de atributos mensuráveis em um plano bidimensional, permitindo delimitar
+\textit{footprints} de desempenho e diagnosticar viés ou subcobertura nos
+conjuntos de teste. Para tratar regiões insuficientemente povoadas,
+\citeonline{SmithMilesBowly2015} propuseram a geração evolutiva de instâncias
+direcionada a pontos-alvo no espaço de instâncias, linha posteriormente
+ampliada por estratégias híbridas de algoritmo genético em
+\citeonline{Bowly2019}. Embora amplamente adotadas em problemas clássicos de
+otimização combinatória e aprendizado de máquina, a ISA e a geração orientada
+não haviam sido aplicadas ao WSP nem combinadas a descritores topológicos de
+grafos direcionados \cite{BrinPage1998,Fagiolo2007,Kleinberg1999,Newman2018}
+para investigar a estrutura de propagação subjacente às instâncias.
+
+Na terceira frente, \citeonline{OchoaMalanBlum2021} introduziram as STNs para
+modelar o percurso de algoritmos de busca como grafos direcionados de
+localizações e transições, fornecendo métricas de convergência, recorrência e
+sobreposição entre execuções que não são capturadas apenas pelo melhor valor
+objetivo alcançado. \citeonline{ChaconSartoriEtAl2023} expandiram esse
+arcabouço com recursos de visualização e comparação estrutural entre trajetórias.
+No contexto do WSP, contudo, algoritmos estocásticos como o IBS haviam sido
+avaliados exclusivamente por resultados finais de perda e tempo computacional.
+Além disso, estudos de ISA e de STNs têm sido conduzidos majoritariamente de
+forma independente, sem articular a posição e a dificuldade das instâncias no
+espaço de instâncias ao comportamento observado nas trajetórias de busca.
+
+O Quadro~\ref{qua:trabalhos-relacionados} sintetiza os principais estudos
+revisados e posiciona o presente trabalho em relação às três frentes da
+literatura.
+
+\begin{quadro}[!htbp]
+\centering
+\caption{Comparação entre trabalhos relacionados e o presente estudo.}
+\label{qua:trabalhos-relacionados}
+\begin{singlespace}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|L{2.9cm}|L{2.5cm}|L{3.5cm}|L{4.1cm}|}
+\hline
+\textbf{Trabalho} & \textbf{Problema / escopo} & \textbf{Métodos / técnicas} & \textbf{Instâncias, ISA e análise de busca}\\ \hline
+\citeonline{FinbowMacGillivray2009} & \textit{Firefighter problem} em grafos & Revisão teórica de complexidade e estratégias de defesa & Formulação discreta com bloqueio definitivo; sem \textit{benchmark} do WSP, ISA ou STNs.\\ \hline
+\citeonline{Alvelos2018} & WSP em grafos direcionados & Formulação MIP baseada em dualidade de programação linear & Introduz o modelo e as instâncias clássicas; avaliação por qualidade e tempo.\\ \hline
+\citeonline{MendesAlvelos2023} & WSP & Meta-heurística ILS comparada à MIP & Instâncias clássicas; avaliação agregada de qualidade e tempo.\\ \hline
+\citeonline{HarrisForbesTaimre2023} & WSP & LBBD com cortes lógicos e inicialização heurística; MIP e ILS & Instâncias clássicas; avaliação por otimalidade, qualidade e tempo.\\ \hline
+\citeonline{DelazeriRitt2024} & WSP & Busca em Feixe Iterada (IBS) & Instâncias clássicas; avaliação por qualidade e tempo, sem análise de trajetórias.\\ \hline
+\citeonline{AvciEtAl2024} & WSP com múltiplos tipos de recursos & Programação inteira e cortes combinatórios de Benders & Instâncias geradas e estudo de caso; sem ISA, expansão orientada ou STNs.\\ \hline
+\citeonline{Delazeri2025}; \citeonline{DelazeriRitt2026} & WSP (complexidade, modelos e instâncias) & MIP compacta, CUTH, IBS, LBBD, ILS e RS & Prova de NP-completude e gerador baseado em \citeonline{Rothermel1972}; sem ISA, expansão orientada ou STNs.\\ \hline
+\citeonline{Bowly2019}; \citeonline{MunozEtAl2018}; \citeonline{SmithMilesBowly2015}; \citeonline{SmithMilesLopes2012}; \citeonline{SmithMilesMunoz2023} & Avaliação algorítmica em otimização e aprendizado & Dificuldade de instâncias, ISA (MATILDA) e geração evolutiva por alvos & Metodologia de caracterização e expansão de espaços de instâncias; sem aplicação ao WSP ou STNs.\\ \hline
+\citeonline{ChaconSartoriEtAl2023}; \citeonline{OchoaMalanBlum2021} & Dinâmica de busca em meta-heurísticas & Modelagem e visualização por STNs & Caracterização estrutural de trajetórias de busca; sem aplicação ao WSP ou integração à ISA.\\ \hline
+\textbf{Este trabalho} & WSP (caracterização, cobertura e dinâmica de busca) & MIP, LBBD, ILS, IBS, CUTH e RS; ISA (MATILDA), topologia e STNs do IBS & Ampliação orientada da base (55 para 74 instâncias) em mapa fixo, atributos topológicos e análise integrada de desempenho e trajetórias.\\ \hline
+\end{tabular}
+\par\smallskip
+{\fonte{elaboração própria.}}
+\end{singlespace}
+\end{quadro}
+
+Em síntese, este trabalho diferencia-se dos estudos anteriores por integrar, em
+um único fluxo experimental aplicado ao WSP, três contribuições complementares:
+a caracterização do espaço de instâncias pela metodologia ISA/MATILDA com
+avaliação da contribuição descritiva e preditiva interna de medidas topológicas
+de grafos direcionados; a expansão orientada da coleção de \textit{benchmark}
+de 55 para 74 instâncias, acoplando busca evolutiva ao gerador físico de
+\citeonline{DelazeriRitt2026} para preencher regiões internas pouco ocupadas de
+um mapa de referência fixo, seguida da comparação das seis abordagens sob
+protocolo homogêneo; e a caracterização das trajetórias de busca do IBS por
+STNs, relacionando padrões de recorrência, dispersão e retorno a soluções
+piores às propriedades das instâncias examinadas. O delineamento experimental
+que operacionaliza essa integração é detalhado na seção seguinte.

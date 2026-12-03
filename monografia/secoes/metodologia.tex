@@ -1,5 +1,18 @@
 \chapter{\MakeUppercase{Metodologia}}\label{sec:metodologia}
 
+Esta seção apresenta o delineamento experimental, a geração orientada de
+instâncias, os protocolos de avaliação comparativa e a análise de
+trajetórias adotados na pesquisa para atingir o objetivo de caracterizar,
+interpretar e ampliar a cobertura de uma representação do espaço de
+instâncias do WSP. O problema investigado consiste em alocar recursos
+limitados de supressão ao longo do tempo sobre um grafo direcionado para
+minimizar o número de vértices queimados, cuja avaliação empírica costuma
+apoiar-se em coleções pouco diversas e apenas em indicadores finais. Os
+procedimentos a seguir detalham como atributos originais e medidas
+topológicas são combinados para gerar novos casos de teste, comparar seis
+abordagens sob protocolo homogêneo e examinar o comportamento de busca do
+IBS por meio de STNs.
+
 \section{Delineamento e coleção experimental}\label{sec:met-delineamento}
 \label{sec:met-instancias}
 
@@ -26,32 +39,34 @@ A Figura~\ref{fig:met-fluxo} sintetiza essa organização.
 \label{fig:met-fluxo}
 \begin{singlespace}
 \begin{tikzpicture}[
-  etapa/.style={draw, align=center, text width=8.2cm, minimum height=0.85cm,
+  etapa/.style={draw, align=center, text width=7.5cm, minimum height=0.9cm,
+    inner sep=5pt, font=\small},
+  ramo/.style={draw, align=center, text width=5.4cm, minimum height=1.15cm,
     inner sep=5pt, font=\small},
   fluxo/.style={-{Stealth[length=2mm]}, thick}]
 \node[etapa] (base) at (0,0) {Coleção inicial: 55 instâncias};
-\node[etapa,text width=3.6cm] (historicas) at (6.8,-1.5) {STNs históricas:\\16 instâncias clássicas;\\160 execuções};
-\node[etapa] (atributos) at (0,-1.5) {Caracterização original e topológica\\e análise exploratória};
-\node[etapa] (mapa) at (0,-3) {Mapa MATILDA de referência\\povoamento e cobertura};
-\node[etapa] (geracao) at (0,-4.5) {Povoamento orientado, validação\\e seleção de 19 instâncias adicionais};
-\node[etapa] (colecao) at (0,-6) {Coleção ampliada: 74 instâncias};
-\node[etapa,text width=5.4cm] (benchmark) at (-3.2,-7.5) {Comparação dos seis métodos\\nas 74 instâncias};
-\node[etapa,text width=5.4cm] (trajetorias) at (3.2,-7.5) {Registro de trajetórias do IBS\\nas 19 instâncias adicionais};
-\node[etapa,text width=5.4cm] (isa) at (-3.2,-9.15) {Modelos finais MATILDA:\\controle/topologia, 55/74 instâncias};
-\node[etapa,text width=5.4cm] (redes) at (3.2,-9.15) {Construção das STNs\\e cálculo dos descritores};
-\node[etapa] (analise) at (0,-11.3) {Análise comparativa dos desempenhos,\\das representações e das trajetórias};
+\node[etapa,text width=3.9cm,minimum height=1.55cm] (historicas) at (6.55,-1.55) {STNs históricas:\\16 instâncias clássicas;\\160 execuções};
+\node[etapa] (atributos) at (0,-1.55) {Caracterização original e topológica\\e análise exploratória};
+\node[etapa] (mapa) at (0,-3.15) {Mapa MATILDA de referência:\\povoamento e cobertura};
+\node[etapa] (geracao) at (0,-4.75) {Povoamento orientado, validação\\e seleção de 19 instâncias adicionais};
+\node[etapa] (colecao) at (0,-6.25) {Coleção ampliada: 74 instâncias};
+\node[ramo] (benchmark) at (-3.0,-7.85) {Comparação dos seis métodos\\nas 74 instâncias};
+\node[ramo] (trajetorias) at (3.0,-7.85) {Registro de trajetórias do IBS\\nas 19 instâncias adicionais};
+\node[ramo,minimum height=1.65cm] (isa) at (-3.0,-9.7) {Modelos finais MATILDA:\\controle/topologia,\\55/74 instâncias};
+\node[ramo,minimum height=1.65cm] (redes) at (3.0,-9.7) {Construção das STNs\\e cálculo dos descritores};
+\node[etapa] (analise) at (0,-11.7) {Análise comparativa dos desempenhos,\\das representações e das trajetórias};
 \draw[fluxo] (base) -- (atributos);
 \draw[fluxo] (base.east) -- ++(0.25,0) |- (historicas.west);
 \draw[fluxo] (atributos) -- (mapa);
 \draw[fluxo] (mapa) -- (geracao);
 \draw[fluxo] (geracao) -- (colecao);
-\draw[fluxo] (colecao) -- (benchmark);
-\draw[fluxo] (colecao) -- (trajetorias);
+\draw[fluxo] (colecao.south) -- ++(0,-0.32) -| (benchmark.north);
+\draw[fluxo] (colecao.south) -- ++(0,-0.32) -| (trajetorias.north);
 \draw[fluxo] (benchmark) -- (isa);
 \draw[fluxo] (trajetorias) -- (redes);
-\draw[fluxo] (isa.south) -- (analise.north);
-\draw[fluxo] (redes.south) -- (analise.north);
-\draw[fluxo] (historicas.east) -- (9.05,-1.5) -- (9.05,-11.3) -- (analise.east);
+\draw[fluxo] (isa.south) -- ++(0,-0.35) -| ([xshift=-1.6cm]analise.north);
+\draw[fluxo] (redes.south) -- ++(0,-0.35) -| ([xshift=1.6cm]analise.north);
+\draw[fluxo] (historicas.east) -- (9.0,-1.55) -- (9.0,-11.7) -- (analise.east);
 \end{tikzpicture}
 \par\smallskip
 {\fonte{elaboração própria.}}
@@ -64,7 +79,6 @@ determinística reteve a primeira ocorrência de cada identificador:
 16 casos clássicos LA0--LA7 e LB0--LB7 e 39 do gerador. A geração orientada
 acrescentou 19 casos, conforme a Seção~\ref{sec:met-geracao}.
 A coleção constituiu um conjunto dirigido de casos de teste do modelo computacional.
-
 A classe Small reuniu casos com até 400 vértices; Medium, Large e Huge
 corresponderam a 900, 1.600 e 6.400 vértices. A
 Tabela~\ref{tab:met-colecao} apresenta composição, repetições e orçamentos
@@ -240,7 +254,7 @@ originais, construído com os atributos originais e topológicos e com os
 desempenhos históricos das seis abordagens. Esse mapa foi mantido fixo durante
 toda a geração, de modo que alvos, projeções e medidas de cobertura se
 referissem sempre à mesma representação. A evolução em direção aos alvos
-seguiu a estratégia de \citeonline{SmithMilesBowly2015}.
+foi inspirada na estratégia de \citeonline{SmithMilesBowly2015}.
 
 O mapa foi ajustado a partir de 108 atributos candidatos (35 originais e 73
 topológicos), dos quais se selecionaram dez. A média do grau de entrada,
@@ -281,21 +295,59 @@ Isso espalha os alvos pelo mapa, evitando concentrá-los na mesma lacuna.
 
 Cada uma das três sementes tratou dois lotes de seis alvos. O primeiro
 foi comum; o segundo foi adaptativo, considerando as aceitações de cada
-semente e nova amostra Sobol. Os alvos adaptativos foram analisados
-segundo a semente e o lote de seleção. Cada indivíduo codificou
-oito fatores do gerador e uma semente: tamanho, inclinação, vento, atraso,
-quantidade de recursos e de pontos de liberação, primeira e última
-liberações. Os domínios categóricos originais foram preservados.
+semente e nova amostra Sobol. A semente dessa nova amostra foi derivada
+deterministicamente da semente principal e do índice do lote. As aceitações
+de uma semente não interferiram na seleção dos alvos das demais. As
+sementes principais controlaram as buscas, as sementes dos indivíduos foram
+usadas pelo gerador WSP e as sementes Sobol controlaram a amostragem dos
+alvos.
 
-A aptidão minimizou a distância euclidiana ao alvo. A projeção da candidata
-reutilizou deslocamento positivo, Box--Cox, padronização, seleção e matriz
-PILOT do mapa de referência, sem limitação de extremos. A projeção foi
-conferida nos 55 pontos com tolerância $10^{-8}$. Durante a busca,
-calcularam-se as famílias topológicas necessárias à seleção; os finalistas
-receberam extração completa e recomputação da projeção. O gerador utilizou
-Dijkstra com fila de prioridade, conservando a regra de caminhos mínimos.
-O Quadro~\ref{qua:met-geracao} apresenta a configuração; os 36 alvos
-consumiram 72.000 avaliações, repartidas entre evolução e exploração local.
+A população inicial foi composta por 40 indivíduos, cada um representando
+uma configuração do gerador WSP com nove genes: oito fatores (tamanho,
+inclinação, vento, atraso, quantidade de recursos e de pontos de liberação,
+primeira e última liberações) e uma semente de geração. Os valores dos
+fatores foram sorteados com igual probabilidade entre as categorias
+permitidas, e a semente foi sorteada como um inteiro positivo. Para avaliar
+cada indivíduo, gerava-se a instância correspondente e calculava-se sua
+projeção no mapa de referência. A aptidão correspondia à distância
+euclidiana entre essa projeção e o alvo, sendo melhores os indivíduos com
+menores distâncias. A seleção dos pais foi realizada por torneios de
+tamanho três: sorteavam-se três indivíduos distintos da população e
+escolhia-se aquele com menor distância ao alvo. Dois torneios forneciam os
+pais de cada descendente.
+
+O cruzamento uniforme era aplicado com probabilidade de $0{,}8$. Quando
+ocorria, cada gene do descendente era herdado de um dos pais com igual
+probabilidade; caso contrário, o descendente começava como uma cópia do
+primeiro pai. Em seguida, cada gene tinha probabilidade independente de
+$1/9$ de sofrer mutação. Nos fatores categóricos, sorteava-se uma categoria
+diferente da atual entre as opções permitidas; na semente, sorteava-se um
+novo inteiro positivo. Esses operadores modificavam os parâmetros do
+gerador, que produzia os vértices e os pesos dos arcos da instância. Foram
+realizadas 40 gerações, incluindo a população inicial. Cada geração
+posterior produzia e avaliava 40 descendentes. Para formar a população
+seguinte, preservavam-se os dois melhores indivíduos da população anterior
+e preenchiam-se as 38 posições restantes com os melhores descendentes.
+
+A exploração local foi intercalada às avaliações genéticas e produziu
+novas candidatas por mutações da melhor configuração encontrada até então.
+Aplicou-se a mesma mutação independente de $1/9$ por gene, intercalando-se
+as avaliações para manter a proporção de quatro avaliações genéticas para
+uma local. Nas buscas genética e local, tentativas que reproduziam
+genótipos já vistos na execução da respectiva semente, incluindo mutações
+locais sem alteração, eram repetidas antes da avaliação e não consumiam o orçamento.
+
+A projeção das candidatas reutilizou deslocamento positivo, Box--Cox,
+padronização, seleção e matriz PILOT do mapa de referência, sem limitação
+de extremos. A projeção foi conferida nos 55 pontos com tolerância
+$10^{-8}$. Durante a busca, calcularam-se as famílias topológicas necessárias
+à seleção; os finalistas receberam extração completa e recomputação da
+projeção. O gerador utilizou Dijkstra com fila de prioridade implementada por
+heap binária para calcular os menores tempos de chegada do fogo a partir
+da ignição, usados na definição do horizonte temporal da instância e dos
+instantes de liberação dos recursos. O Quadro~\ref{qua:met-geracao} apresenta a
+configuração; as 36 buscas (12 por semente) consumiram 72.000 avaliações,
+repartidas entre evolução e exploração local.
 
 \begin{quadro}[htbp]
 \centering
@@ -308,6 +360,8 @@ consumiram 72.000 avaliações, repartidas entre evolução e exploração local
 \textbf{Componente} & \textbf{Configuração adotada} \\
 \hline
 Sementes principais & 20260612, 104729 e 1299709 \\
+\hline
+Semente do Sobol inicial & 20260612 (a mesma da primeira semente principal) \\
 \hline
 Alvos por semente & 12, organizados em dois lotes de seis \\
 \hline
@@ -327,36 +381,107 @@ Aptidão & Minimização da distância euclidiana ao alvo no mapa fixo \\
 \end{singlespace}
 \end{quadro}
 
-Os valores do Quadro~\ref{qua:met-geracao} são configurações da adaptação
-ao WSP, registradas no experimento; não constituem reprodução integral dos
-parâmetros de \citeonline{SmithMilesBowly2015}. A inspiração desse trabalho
-é o uso da distância ao alvo no espaço de instâncias como objetivo da
-evolução. A codificação dos fatores do gerador, os operadores, a população
-e os orçamentos foram definidos para esta aplicação. A divisão de 80\%
-das avaliações para evolução e 20\% para exploração local segue uma
-adaptação da estratégia híbrida discutida por \citeonline{Bowly2019},
-com gerações síncronas e processos independentes por semente. Não houve
-comparação sistemática para determinar parâmetros ótimos para o WSP.
+Os parâmetros do Quadro~\ref{qua:met-geracao} foram definidos para a
+adaptação ao WSP. A divisão de 80\% das avaliações para evolução e 20\%
+para exploração local baseou-se nos resultados de \citeonline{Bowly2019},
+que observou melhor desempenho próximo dessa proporção no problema
+estudado. A implementação foi adaptada para gerações síncronas e processos
+independentes por semente. Não houve comparação sistemática para
+determinar parâmetros ótimos para o WSP. A Figura~\ref{fig:met-ga} ilustra
+o fluxo de avaliação de cada configuração candidata e o ciclo evolutivo
+executado por alvo.
 
-Seja $\rho$ a distância do alvo ao ponto ocupado mais próximo no início do
-lote. Uma candidata foi \textit{hit} se sua distância foi até $0{,}25\rho$;
-\textit{improved} se superior a $0{,}25\rho$ e inferior a $\rho$; e
-\textit{missed} se não melhorou ou não passou pela validação.
-A aceitação exigiu consistência, projeção finita e pertencimento ao
-domínio interno após recomputação exata, com tolerância $10^{-10}$.
-A união das aceitações das três sementes foi deduplicada: arquivos de
-conteúdo idêntico seriam contados uma única vez, mediante hash SHA-256 do
-JSON em forma canônica, com chaves ordenadas e formatação padronizada.
-As 19 aceitações, sete, seis e seis por semente, já eram distintas;
-a deduplicação manteve 19 arquivos únicos.
+\begin{figure}[!htbp]
+\centering
+\caption{Fluxo de avaliação de candidatas e ciclo evolutivo da geração orientada por alvo.}
+\label{fig:met-ga}
+\begin{singlespace}
+\begin{tikzpicture}[
+  evalbox/.style={draw, align=center, text width=2.35cm, minimum height=1.65cm,
+    inner sep=4pt, font=\footnotesize},
+  evobox/.style={draw, align=center, text width=3.1cm, minimum height=1.65cm,
+    inner sep=4pt, font=\footnotesize},
+  budbox/.style={draw, align=center, text width=6.75cm, minimum height=1.3cm,
+    inner sep=4pt, font=\footnotesize},
+  fluxo/.style={-{Stealth[length=2mm]}, thick}]
+
+  % Linha 1: Avaliacao de uma configuracao candidata
+  \node[font=\footnotesize\bfseries, anchor=west] at (-7.35, 1.25)
+    {Avaliação de cada configuração candidata};
+  \node[evalbox] (theta) at (-6.0, 0) {\textbf{Genes ($\theta$)}\\8 fatores e\\semente};
+  \node[evalbox] (wsp)   at (-3.0, 0) {\textbf{Instância}\\Gerador WSP\\e Dijkstra};
+  \node[evalbox] (feat)  at (0, 0) {\textbf{Atributos ($x$)}\\Originais e\\topológicos};
+  \node[evalbox] (proj)  at (3.0, 0) {\textbf{Projeção ($Z$)}\\Mapa fixo\\(PILOT)};
+  \node[evalbox] (dist)  at (6.0, 0) {\textbf{Aptidão ($d$)}\\Distância\\ao alvo};
+  \draw[fluxo] (theta) -- (wsp);
+  \draw[fluxo] (wsp) -- (feat);
+  \draw[fluxo] (feat) -- (proj);
+  \draw[fluxo] (proj) -- (dist);
+
+  % Linha 2: Ciclo evolutivo da populacao
+  \node[font=\footnotesize\bfseries, anchor=west] at (-7.35, -1.55)
+    {Ciclo evolutivo da população (40 gerações por alvo)};
+  \node[evobox] (pop)  at (-5.63, -2.75) {\textbf{40 indivíduos}\\População inicial\\sorteada};
+  \node[evobox] (sel)  at (-1.88, -2.75) {\textbf{Torneios de 3}\\Escolha dos pais\\de cada filho};
+  \node[evobox] (desc) at (1.88, -2.75) {\textbf{40 descendentes}\\Cruzamento $0{,}8$\\Mutação $1/9$};
+  \node[evobox] (elit) at (5.63, -2.75) {\textbf{Elitismo ($2+38$)}\\2 melhores atuais\\e 38 filhos};
+  \draw[fluxo] (pop) -- (sel);
+  \draw[fluxo] (sel) -- (desc);
+  \draw[fluxo] (desc) -- (elit);
+  \draw[fluxo, dashed] (elit.south) -- ++(0,-0.38) -| (pop.south);
+
+  % Linha 3: Orcamento por alvo (GA + busca local)
+  \node[font=\footnotesize\bfseries, anchor=west] at (-7.35, -4.65)
+    {Repartição do orçamento por alvo (2.000 avaliações; razão 4:1)};
+  \node[budbox] (ga) at (-3.7, -5.65) {\textbf{1.600 avaliações genéticas}\\40 indivíduos $\times$ 40 gerações};
+  \node[budbox] (ls) at (3.7, -5.65) {\textbf{400 avaliações locais}\\Mutações da melhor candidata};
+
+  % Linha 4: Validacao final
+  \node[draw, align=center, text width=14.1cm, minimum height=0.95cm,
+    inner sep=4pt, font=\footnotesize] (val) at (0, -7.35)
+    {\textbf{Validação da melhor candidata:} recomputação exata, teste no domínio\\interno e critério de aceitação (\textit{acerto} $\leq 0{,}25\rho$; \textit{melhoria} $< \rho$)};
+  \draw[fluxo] (ga.south) -- ++(0,-0.28) -| ([xshift=-2.2cm]val.north);
+  \draw[fluxo] (ls.south) -- ++(0,-0.28) -| ([xshift=2.2cm]val.north);
+\end{tikzpicture}
+\par\smallskip
+{\fonte{elaboração própria.}}
+\end{singlespace}
+\end{figure}
+
+Seja $\rho$ a distância do alvo à instância mais próxima já presente no
+mapa no início do lote, considerando as originais e as aceitas em lotes
+anteriores pela respectiva semente.
+
+Ao final de cada busca, selecionou-se para validação a candidata de menor
+distância ao alvo entre todas as avaliações genéticas e locais. A validação
+exigiu tempos de propagação dos arcos finitos e positivos, projeção finita
+e pertencimento ao
+domínio interno (o domínio dos alvos), após recomputação exata, com
+tolerância de $10^{-10}$ no teste de pertencimento. Entre as candidatas
+aprovadas na validação, classificou-se como \textit{acerto} aquela cuja
+distância foi até $0{,}25\rho$; \textit{melhoria}, se superior a
+$0{,}25\rho$ e inferior a $\rho$; e \textit{insucesso}, se igual ou
+superior a $\rho$.
+As reprovadas no teste de domínio também foram contadas como
+\textit{insucesso}; não houve reprovações pelos demais critérios de
+validação. Foram aceitas as candidatas \textit{acerto} e \textit{melhoria}.
+A deduplicação por SHA-256 do JSON canônico (chaves ordenadas e formatação
+padronizada) preservou as 19 instâncias aceitas, sete, seis e seis por
+semente, pois todas eram distintas.
 
 A cobertura foi avaliada no mesmo mapa fixo e nos mesmos 10.000 pontos
-Sobol. Mediram-se maior distância à coleção (\textit{fill distance}),
+Sobol. O limiar de subcobertura permaneceu fixo, com o valor calculado nas
+55 instâncias originais. Como os pontos da avaliação são os mesmos que
+originaram os alvos do primeiro lote, as medidas de cobertura descrevem o
+preenchimento das lacunas nessa discretização fixa, e não constituem uma
+avaliação independente. Mediram-se maior distância à coleção
+(\textit{fill distance}),
 média, mediana, quantil de 90\% e fração acima do limiar de subcobertura.
 Calculou-se também a proporção de células ocupadas em grades de
 $8\times8$, $10\times10$ e $12\times12$ sobre o retângulo delimitador
 do fecho convexo; os resultados apresentam a grade $10\times10$.
-As sequências foram avaliadas separadamente sobre a base original.
+A contribuição de cada semente foi avaliada separadamente, acrescentando
+suas instâncias aceitas às 55 originais.
 A comparação entre a coleção original e a ampliada manteve fixos o domínio
 de análise e a transformação para o espaço de instâncias, permitindo
 quantificar o preenchimento das lacunas no mapa de referência.
@@ -425,7 +550,7 @@ O experimento foi dividido entre dois computadores com Intel Core i7-7700
 3,60 GHz, quatro núcleos físicos, oito processadores lógicos e cerca de
 16 GB de memória. Os ambientes registraram Linux x86\_64, kernel
 \texttt{7.0.0-31-generic}, Gurobi/gurobipy 10.0.3, Python 3.11.16
-na otimização e 3.12.14 na preparação. Cada máquina recebeu 328 trabalhos
+na otimização e 3.12.14 na preparação. Cada máquina recebeu 328 trabalhos (\textit{jobs})
 por método e 95 trajetórias, sem duplicar pares instância--semente.
 Processos foram fixados em núcleos físicos distintos, com até quatro
 trabalhos sem \textit{solver} ou dois dependentes de Gurobi e bibliotecas numéricas
@@ -441,6 +566,9 @@ As configurações efetivamente utilizadas foram registradas junto às
 entradas e saídas de cada ajuste.
 As bibliotecas utilizadas incluíram NumPy 1.26.4, pandas 2.2.3, SciPy
 1.14.1, scikit-learn 1.5.2, PyGAD 3.7.0, NetworkX 3.4.2 e igraph 1.0.0.
+Os códigos, as instâncias geradas, os registros de execução e os arquivos
+auxiliares utilizados nos experimentos estão disponíveis publicamente no
+repositório do projeto\footnote{Disponível em: \url{https://github.com/kaue-oliveira/wildfire-instance-space}.}.
 
 \section{Reconstrução da ISA e avaliação das representações}\label{sec:met-matilda}
 
@@ -504,7 +632,6 @@ três vizinhos, em validação cruzada com cinco partições embaralhadas.
 A aptidão foi o negativo do maior erro médio de classificação entre os
 seis algoritmos; sua maximização buscou minimizar esse erro.
 
-\newpage
 Os parâmetros da seleção genética do Quadro~\ref{qua:met-matilda} foram
 mantidos da configuração do SIFTED em pyInstanceSpace
 \cite{PyInstanceSpace021} nos quatro ajustes, para aplicar o mesmo
@@ -513,7 +640,6 @@ extraídos de \citeonline{SmithMilesBowly2015}, cuja busca genética gera
 instâncias para pontos-alvo, em vez de selecionar atributos. Nesta
 implementação, corrigiram-se localmente o filtro de correlação, a direção
 da aptidão e o mapeamento dos atributos, sem alterar os valores do quadro.
-
 A aptidão da combinação escolhida foi recalculada para conferir a seleção.
 Nessa etapa, os indivíduos do algoritmo genético representaram combinações
 de atributos; na geração da Seção~\ref{sec:met-geracao}, representaram
@@ -686,7 +812,8 @@ fixado para a geração. A medida descreve a ocupação dessa representação;
 a qualidade preditiva foi examinada pelos diagnósticos dos modelos finais.
 A geração não incluiu controle aleatório sob igual orçamento;
 o aumento de cobertura não demonstra superioridade sobre geração aleatória.
-A divisão do orçamento entre evolução e busca local não foi otimizada para o WSP.
+A divisão das avaliações de candidatas entre evolução genética (80\%) e
+busca local (20\%) não foi otimizada para o WSP.
 A validade das adições foi estabelecida pela consistência com o gerador e com o modelo WSP.
 
 A comparação entre métodos adotou parâmetros comuns às classes e

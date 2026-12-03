@@ -7,8 +7,8 @@ A coleção final reúne 74 instâncias e 3.936 execuções comparativas;
 as trajetórias complementares provêm de outras 190 execuções nas adições.
 As médias utilizam exclusivamente o experimento comparativo, com BKV e
 agregação definidos na Seção~\ref{sec:met-analise}. As tabelas detalhadas
-por instância e os registros de auditoria foram preservados nos arquivos
-do projeto.
+por instância e os registros de auditoria foram preservados no repositório
+público do projeto indicado na Seção~\ref{sec:met-benchmark}.
 
 \section{Caracterização das instâncias e dos atributos}\label{sec:res-caracterizacao}
 
@@ -50,12 +50,12 @@ como características do problema.
 
 As três sementes produziram 36 buscas e 72.000 avaliações, resultando em
 19 instâncias aceitas e distintas: sete, seis e seis por semente.
-Duas buscas foram classificadas como \textit{hit}, 17 como
-\textit{improved} e 17 como \textit{missed}; estas incluem quatro finalistas
+Duas buscas foram classificadas como \textit{acerto}, 17 como
+\textit{melhoria} e 17 como \textit{insucesso}; estas incluem quatro finalistas
 que se aproximaram do alvo, mas ficaram fora do domínio após recomputação
 exata. A aceitação em 52,78\% das buscas demonstra viabilidade do povoamento,
 embora a maioria das aproximações não tenha alcançado o critério mais
-restrito de \textit{hit}.
+restrito de \textit{acerto}.
 
 A Figura~\ref{fig:res-geracao} mostra as adições no mapa histórico fixo.
 Como na proposta de \citeonline{SmithMilesBowly2015}, a cobertura é avaliada
@@ -101,15 +101,35 @@ exclusivas. MIP teve \textit{gap} de 15,06\%, mas posição média próxima
 à do IBS: frequência das colocações e magnitude das perdas são aspectos
 diferentes da comparação.
 
+Na Tabela~\ref{tab:res-desempenho}, as colunas \textit{Gap} 55,
+\textit{Gap} 19 e \textit{Gap} 74 apresentam os \textit{gaps} percentuais
+médios em relação ao BKV nas 55 instâncias originais, nas 19 adições e na
+coleção completa, respectivamente, com peso igual por instância. A posição
+média corresponde à média das colocações entre os seis métodos nas 74
+instâncias, atribuindo posições médias nos empates. Menores \textit{gaps}
+e posições indicam melhor desempenho. A coluna ``Melhor média'' conta as
+instâncias em que o método obteve o menor objetivo médio, incluindo
+empates; ``Melhor média exclusiva'' considera apenas as vitórias sem
+empate.
+
 \input{secoes/resultados/desempenho}
 
 O IBS liderou a base original com \textit{gap} médio de 2,65\%, em
 consonância com o desempenho favorável relatado por
-\citeonline{DelazeriRitt2024,DelazeriRitt2026}, embora os protocolos não
-sejam idênticos. Nas adições, CUTH obteve a menor média, 3,23\%, e liderou
-15 casos; IBS e MIP lideraram dois cada. A Figura~\ref{fig:res-ibs-cuth}
-evidencia esse contraste. A ampliação revelou um regime favorável à CUTH
-que a média da coleção original representava pouco.
+\citeonline{DelazeriRitt2024,DelazeriRitt2026}. Os protocolos diferiram no
+hardware e nas repetições: os trabalhos citados utilizaram AMD Ryzen 9 e,
+respectivamente, 20 e dez execuções por instância; aqui foram usados Intel
+Core i7, dez sementes em \textit{Small}, \textit{Medium} e \textit{Large}
+e três em \textit{Huge}. Nas adições, CUTH obteve a menor média, 3,23\%,
+e liderou 15 casos; IBS e MIP lideraram dois cada. A
+Figura~\ref{fig:res-ibs-cuth} evidencia esse contraste. A ampliação revelou
+um regime favorável à CUTH que a média da coleção original representava
+pouco.
+
+A CUTH utilizou o solver comercial Gurobi 10.0.3 no subproblema de corte,
+versão também registrada por \citeonline{Delazeri2025}. Uma versão mais
+recente poderia alterar seu desempenho sob o mesmo limite de tempo, mas
+essa sensibilidade não foi avaliada.
 
 \begin{figure}[!htbp]
 \centering
@@ -190,22 +210,32 @@ contexto da coleção e do protocolo utilizados.
 
 \subsection{Tratamento de falhas e tempos de execução}
 
-A interpretação do desempenho também depende do tratamento das falhas e
-das soluções retornadas ao final do tempo disponível. Nas duas execuções
-em que ILS falhou, utilizou-se, para pontuação, a solução viável que não
-aplica recursos. As falhas foram, portanto, mantidas no cálculo das médias.
-Excluí-las reduziria o \textit{gap} global de ILS de 31,9818\% para
-31,9770\%, sem alterar sua posição na comparação entre métodos.
+Utilizou-se a implementação Python do ILS disponibilizada por
+\citeonline{HarrisForbesTaimre2023}, que reimplementa o método de
+\citeonline{MendesAlvelos2023}. A escolha acompanha a origem de código
+empregada por \citeonline{Delazeri2025} e permite avaliar uma implementação
+pública da literatura. Em duas das 656 execuções, a validação rejeitou a
+solução final por atribuir recursos ao mesmo vértice em instantes distintos.
+Essa possibilidade já existe na perturbação da implementação externa,
+que verifica a ocupação apenas no instante do recurso deslocado. As duas
+falhas representam execuções rejeitadas ao final, e não a quantidade de
+candidatas inviáveis examinadas durante a busca.
 
-Os valores utilizados nas tabelas foram calculados a partir da avaliação
-das soluções salvas. Em uma execução de MIP, por exemplo, o registro
-indicava 295 vértices queimados, mas a reavaliação da solução pelo modelo
-adotado resultou em 283. Esse último valor foi utilizado nos resumos,
-preservando-se o registro original. O caso reforça a necessidade de
-aplicar a mesma regra de avaliação às soluções dos diferentes métodos.
+As candidatas foram descartadas e receberam, para pontuação, os objetivos
+400 e 900 das soluções viáveis sem implantação, permanecendo identificadas
+como falhas. Excluí-las reduziria o \textit{gap} global do ILS de 31,9818\%
+para 31,9770\%, sem alterar os rankings por instância nem os rótulos de bom
+desempenho no limiar de 10\%. Essa diferença delimita o impacto da
+política de pontuação, sem representar o desempenho de um ILS corrigido.
 
-Na implementação de LBBD, a inicialização heurística e a etapa exata
-compartilharam o mesmo limite de tempo. A etapa exata chegou a ser
+Conforme \citeonline{DelazeriRitt2026}, as desigualdades de propagação do MIP não obrigam as variáveis de chegada a coincidir com os caminhos mínimos exatos. Assim, o objetivo interno de um incumbente não ótimo pode superar a perda efetiva da alocação, que permanece viável.
+
+Isso ocorreu na instância original de 400 vértices, na semente 4. O objetivo interno foi 295; após a busca, o programa recalculou a queima dos mesmos recursos e obteve 283 vértices. A validação confirmou a viabilidade da alocação. Por isso, as tabelas usam 283 e preservam 295 como registro do solver. Essa correção reduz o \textit{gap} global do MIP de 15,06575\% para 15,05974\%; o BKV da instância permanece em 270.
+
+A implementação de LBBD disponibilizada por
+\citeonline{HarrisForbesTaimre2023} utiliza uma inicialização heurística
+para fornecer uma solução à etapa exata. O limite de tempo foi
+contabilizado por execução, abrangendo a inicialização e a etapa exata. A etapa exata chegou a ser
 iniciada em 193 das 656 execuções, o que não significa que tenha sido
 concluída nesses casos. Em 274 execuções, o procedimento retornou a
 solução sem recursos por não dispor de uma solução viável utilizável
@@ -213,9 +243,9 @@ ao término da execução. Portanto, o desempenho observado corresponde
 ao procedimento completo sob o orçamento de tempo adotado, incluindo
 a inicialização e a alternativa prevista para ausência de solução.
 
-Quanto ao tempo total de execução, CUTH apresentou mediana de 1,01
-segundo, enquanto IBS, MIP e RS tiveram medianas próximas de 1.350
-segundos. Esses valores agregam execuções de diferentes classes de
+Quanto ao tempo total de execução, CUTH apresentou mediana de 1,01~s,
+enquanto IBS, MIP e RS tiveram medianas próximas de 1.350~s (22~min e
+30~s). Esses valores agregam execuções de diferentes classes de
 tamanho e não informam quanto tempo cada método levaria para alcançar
 uma mesma qualidade de solução. Na base original, por exemplo, a menor
 duração das execuções de CUTH acompanhou \textit{gaps} mais altos.
@@ -307,7 +337,8 @@ ou 99,09\%. Conjuntos distintos de atributos podem, portanto, produzir
 organizações semelhantes das mesmas instâncias.
 
 O alinhamento de Procrustes complementa essa comparação ao retirar
-diferenças globais de posição, orientação e escala dos mapas. Nas 55
+diferenças globais de posição, orientação e escala dos mapas
+\cite{TangJackson2026}. Nas 55
 instâncias comuns, o deslocamento médio após a ampliação foi 0,0487 no
 controle e 0,0215 com topologia, indicando menor alteração geométrica
 nesse segundo modelo. Nos contrastes entre controle e topologia, os
@@ -384,6 +415,14 @@ uma área maior não demonstra, por si só, maior competência observada.
 
 \input{secoes/resultados/footprints}
 
+A menor área do \textit{footprint} da CUTH em relação a ILS e LBBD reflete
+a distribuição espacial das predições de bom desempenho. No modelo
+74-controle, foram previstas como boas 24 instâncias para CUTH, contra 36
+para cada um dos outros dois métodos. Além da quantidade de pontos, o
+TRACE considera sua organização geométrica e a pureza das regiões.
+Portanto, um menor \textit{gap} médio global não implica uma maior área de
+\textit{footprint}.
+
 \section{Trajetórias de busca do IBS}\label{sec:res-stns}
 
 \subsection{Instâncias clássicas no protocolo histórico}
@@ -433,19 +472,30 @@ menos uma. A última linha terminou pior que a incumbente em 123 buscas:
 o desempenho final deve ser lido pela melhor solução preservada, não
 pelo último estado da trajetória.
 
-O filtro de não piora conservou 14.942 registros e 744 nós, mas pode ligar
-assinaturas que não eram consecutivas no registro bruto. A rede filtrada
-é uma sequência derivada; a bruta conserva os retornos a soluções piores.
+O filtro de não piora percorre a trajetória de cada execução e remove os
+registros de soluções piores que a melhor já encontrada nela, preservando
+melhorias e empates. Após o filtro, restaram 14.942 registros e 744 nós,
+ante 36.593 registros e 2.682 nós nas redes brutas. Como os registros
+removidos saem da sequência, o filtro pode ligar soluções que não eram
+consecutivas na trajetória original. A rede filtrada é, portanto, uma
+sequência derivada, enquanto a bruta preserva os retornos a soluções piores.
+As comparações por porte a seguir usam as redes brutas.
 
-O contraste por porte mostrou perfis diferentes nas redes brutas.
-A única \textit{Small} apresentou 51 nós e Jaccard médio de 0,9412;
-as três \textit{Medium}, de três a seis nós e Jaccard 1. Nas seis
-\textit{Large}, os valores variaram de dois a 106 nós e Jaccard de
-0,4500 a 1; nas nove \textit{Huge}, de 184 a 365 nós e Jaccard de
-aproximadamente 0,0004 a 0,0774. Assim, as maiores redes das
-\textit{Huge} acompanharam menor compartilhamento de estados entre
-execuções. Como os limites de tempo também crescem com o porte, esse
-contraste não isola o efeito do tamanho.
+Para comparar o comportamento das execuções de uma mesma instância,
+usou-se o Jaccard médio, que mede quanto elas visitaram os mesmos estados.
+Para cada par de execuções, calcula-se a razão entre o número de estados
+visitados por ambas e o número de estados distintos visitados por pelo
+menos uma delas; o Jaccard médio da instância é a média dessa razão sobre
+todos os pares. O valor 1 indica que todas as execuções visitaram o mesmo
+conjunto de estados, e valores próximos de zero, que compartilharam poucos.
+A medida considera quais estados foram visitados, e não a ordem das visitas.
+A única \textit{Small} apresentou 51 nós e Jaccard médio de 0,9412; as três
+\textit{Medium}, de três a seis nós e Jaccard 1. Nas seis \textit{Large},
+os valores variaram de dois a 106 nós e Jaccard de 0,4500 a 1; nas nove
+\textit{Huge}, de 184 a 365 nós e Jaccard de aproximadamente 0,0004 a
+0,0774. Assim, as maiores redes das \textit{Huge} acompanharam menor
+compartilhamento de estados entre execuções. Como os limites de tempo
+também crescem com o porte, esse contraste não isola o efeito do tamanho.
 
 A Figura~\ref{fig:res-stn-suplementares} mostra
 \textit{Large}-\texttt{00d0559e}, com dois estados e Jaccard 1, e
@@ -466,8 +516,9 @@ As distâncias no desenho não representam diferenças de qualidade.\par}
 {\fonte{elaboração própria a partir das redes brutas reconstruídas.}}
 \end{singlespace}
 \end{figure}
+\FloatBarrier
 
-O tempo de parede excedeu o limite nominal nas 190 buscas, com excesso
+O tempo de parada excedeu o limite nominal nas 190 buscas, com excesso
 relativo máximo de 5,28\%, pois o prazo é verificado entre chamadas
 completas da busca em feixe. Ambiente e duração efetiva também diferiram
 do histórico com tempos truncados, de modo que esse contraste não isola
